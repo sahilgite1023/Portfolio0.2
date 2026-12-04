@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Contact &amp; Connect — Sahil Gite Portfolio</title>
   <meta name="description" content="Get in touch with Sahil Gite for full stack developer roles, internships, or collaborations. Based in Nashik, Maharashtra.">
   <link rel="stylesheet" href="css/style.css">
@@ -49,11 +49,29 @@
         <span class="brand-stamp">DEV.01</span>
       </a>
 
-      <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle navigation menu">
-        ☰ MENU
+      <button
+        class="mobile-nav-toggle"
+        id="mobileNavToggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="siteNav"
+      >
+        <span class="hamburger-box" aria-hidden="true">
+          <span class="hamburger-line line-1"></span>
+          <span class="hamburger-line line-2"></span>
+          <span class="hamburger-line line-3"></span>
+        </span>
+        <span class="mobile-nav-label">MENU</span>
       </button>
 
-      <nav>
+      <div class="mobile-nav-backdrop" id="mobileNavBackdrop" aria-hidden="true"></div>
+
+      <nav class="site-nav" id="siteNav" aria-label="Primary navigation">
+        <div class="mobile-drawer-header">
+          <span class="drawer-title">NAVIGATION</span>
+          <span class="drawer-stamp">SYS.05</span>
+        </div>
         <ul class="nav-links" id="navLinks">
           <li class="nav-item">
             <a href="index.html" class="nav-link">
@@ -86,6 +104,26 @@
             </a>
           </li>
         </ul>
+        <div class="mobile-drawer-controls" aria-label="System controls">
+          <div class="drawer-clock-row">
+            <span class="drawer-clock-label">NASHIK TIME</span>
+            <span id="mobileLiveClock" class="drawer-clock-value">13:20:00 IST</span>
+          </div>
+          <div class="drawer-control-btns">
+            <button type="button" class="system-btn drawer-control-btn" id="mobileAudioToggleBtn" title="Toggle cute sound effects">
+              <span>🔇</span> SOUND: OFF
+            </button>
+            <button type="button" class="system-btn drawer-control-btn" id="mobileThemeToggleBtn" title="Switch theme">
+              <span>🎨</span> ☀️ LIGHT
+            </button>
+          </div>
+        </div>
+        <div class="mobile-drawer-footer">
+          <a href="contact.html" class="cta-button drawer-cta-btn">
+            <span>(◕‿◕)</span> HIRE ME
+          </a>
+          <div class="drawer-meta-note">NASHIK, IN // READY FOR ROLES</div>
+        </div>
       </nav>
 
       <div class="nav-cta">
@@ -297,14 +335,17 @@
   </main>
 
   <!-- Interactive Sticker Tray Overlay -->
-  <div class="sticker-palette-tray" aria-label="Cute Sticker Palette">
+  <div class="sticker-palette-tray" id="stickerPaletteTray" aria-label="Cute Sticker Palette">
     <span class="sticker-tray-title">STAMP CUTE:</span>
-    <button class="tray-sticker-btn" data-emoji="⭐" title="Star Sticker">⭐</button>
-    <button class="tray-sticker-btn" data-emoji="💖" title="Heart Sticker">💖</button>
-    <button class="tray-sticker-btn" data-emoji="⚡" title="Lightning Sticker">⚡</button>
-    <button class="tray-sticker-btn" data-emoji="☕" title="Coffee/Chai Sticker">☕</button>
-    <button class="tray-sticker-btn" data-emoji="🚀" title="Rocket Sticker">🚀</button>
-    <button class="tray-sticker-btn" data-emoji="✨" title="Sparkle Sticker">✨</button>
+    <div class="sticker-tray-items" id="stickerTrayItems">
+      <button class="tray-sticker-btn" data-emoji="⭐" title="Star Sticker">⭐</button>
+      <button class="tray-sticker-btn" data-emoji="💖" title="Heart Sticker">💖</button>
+      <button class="tray-sticker-btn" data-emoji="⚡" title="Lightning Sticker">⚡</button>
+      <button class="tray-sticker-btn" data-emoji="☕" title="Coffee/Chai Sticker">☕</button>
+      <button class="tray-sticker-btn" data-emoji="🚀" title="Rocket Sticker">🚀</button>
+      <button class="tray-sticker-btn" data-emoji="✨" title="Sparkle Sticker">✨</button>
+    </div>
+    <button type="button" class="sticker-fab-toggle" id="stickerFabToggle" aria-label="Open sticker palette" aria-expanded="false">✨</button>
   </div>
 
   <!-- Swiss Brutalist Footer -->

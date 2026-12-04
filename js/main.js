@@ -79,8 +79,11 @@
 
   // --- Real-time Nashik IST Clock ---
   function updateLiveClock() {
-    const clockEl = document.getElementById('liveClock');
-    if (!clockEl) return;
+    const clockEls = [
+      document.getElementById('liveClock'),
+      document.getElementById('mobileLiveClock')
+    ].filter(Boolean);
+    if (!clockEls.length) return;
     const now = new Date();
     // Format in IST (UTC+5:30)
     const options = {
@@ -90,7 +93,10 @@
       second: '2-digit',
       hour12: true
     };
-    clockEl.textContent = now.toLocaleTimeString('en-US', options) + ' IST';
+    const formatted = now.toLocaleTimeString('en-US', options) + ' IST';
+    clockEls.forEach((el) => {
+      el.textContent = formatted;
+    });
   }
 
   // --- Toast Notification ---
@@ -141,15 +147,19 @@
     const savedTheme = localStorage.getItem('sg_theme') || 'default';
     setTheme(savedTheme, false);
 
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener('click', () => {
+    const themeButtons = [
+      document.getElementById('themeToggleBtn'),
+      document.getElementById('mobileThemeToggleBtn')
+    ].filter(Boolean);
+
+    themeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
         const current = document.documentElement.getAttribute('data-theme') || 'default';
         const nextIdx = (THEMES.indexOf(current) + 1) % THEMES.length;
         const nextTheme = THEMES[nextIdx];
         setTheme(nextTheme, true);
       });
-    }
+    });
   }
 
   function setTheme(themeName, animate = true) {
@@ -160,15 +170,19 @@
     }
     localStorage.setItem('sg_theme', themeName);
 
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    if (themeToggleBtn) {
-      const iconMap = {
-        default: '☀️ LIGHT',
-        dark: '🌙 DARK',
-        pastel: '🍬 PASTEL'
-      };
-      themeToggleBtn.innerHTML = `<span>🎨</span> ${iconMap[themeName] || 'THEME'}`;
-    }
+    const iconMap = {
+      default: '☀️ LIGHT',
+      dark: '🌙 DARK',
+      pastel: '🍬 PASTEL'
+    };
+    const label = `<span>🎨</span> ${iconMap[themeName] || 'THEME'}`;
+    [
+      document.getElementById('themeToggleBtn'),
+      document.getElementById('mobileThemeToggleBtn')
+    ].filter(Boolean).forEach((btn) => {
+      btn.innerHTML = label;
+    });
+
     if (animate) {
       playCuteSound('click');
       showToast(`Switched theme to ${themeName.toUpperCase()}`, '🎨');
@@ -177,31 +191,35 @@
 
   // --- Sound Effects Toggle ---
   function initAudioToggle() {
-    const audioBtn = document.getElementById('audioToggleBtn');
+    const audioBtns = [
+      document.getElementById('audioToggleBtn'),
+      document.getElementById('mobileAudioToggleBtn')
+    ].filter(Boolean);
     const savedAudio = localStorage.getItem('sg_audio') === 'true';
     audioEnabled = savedAudio;
 
-    function renderAudioBtn() {
-      if (!audioBtn) return;
-      if (audioEnabled) {
-        audioBtn.innerHTML = '<span>🔊</span> SOUND: ON';
-        audioBtn.style.background = 'var(--accent-mint)';
-        audioBtn.style.color = '#121316';
-      } else {
-        audioBtn.innerHTML = '<span>🔇</span> SOUND: OFF';
-        audioBtn.style.background = 'var(--bg-secondary)';
-        audioBtn.style.color = 'var(--ink)';
-      }
+    function renderAudioBtns() {
+      audioBtns.forEach((audioBtn) => {
+        if (audioEnabled) {
+          audioBtn.innerHTML = '<span>🔊</span> SOUND: ON';
+          audioBtn.style.background = 'var(--accent-mint)';
+          audioBtn.style.color = '#121316';
+        } else {
+          audioBtn.innerHTML = '<span>🔇</span> SOUND: OFF';
+          audioBtn.style.background = 'var(--bg-secondary)';
+          audioBtn.style.color = 'var(--ink)';
+        }
+      });
     }
 
-    renderAudioBtn();
+    renderAudioBtns();
 
-    if (audioBtn) {
+    audioBtns.forEach((audioBtn) => {
       audioBtn.addEventListener('click', () => {
         getAudioContext();
         audioEnabled = !audioEnabled;
         localStorage.setItem('sg_audio', audioEnabled);
-        renderAudioBtn();
+        renderAudioBtns();
         if (audioEnabled) {
           playCuteSound('pop');
           showToast('Sound effects enabled! (Tap around)', '🔊');
@@ -209,42 +227,152 @@
           showToast('Sound effects muted', '🔇');
         }
       });
-    }
+    });
   }
 
-  // --- Mobile Nav Menu ---
+  // --- Mobile Nav Drawer ---
   function initMobileNav() {
     const toggle = document.getElementById('mobileNavToggle');
-    const links = document.getElementById('navLinks');
-    if (toggle && links) {
-      toggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        links.classList.toggle('mobile-open');
-        playCuteSound('click');
-        toggle.textContent = links.classList.contains('mobile-open') ? '✕ CLOSE' : '☰ MENU';
-      });
+    const drawer = document.getElementById('siteNav');
+    const backdrop = document.getElementById('mobileNavBackdrop');
+    if (!toggle || !drawer) return;
 
-      // Close menu when tapping a link
-      links.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-          links.classList.remove('mobile-open');
-          toggle.textContent = '☰ MENU';
-        });
-      });
+    const labelEl = toggle.querySelector('.mobile-nav-label');
+    const MOBILE_BREAKPOINT = 768;
+    let isOpen = false;
+    let touchStartX = 0;
+    let touchStartY = 0;
 
-      // Close menu when tapping outside header
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('.site-header') && links.classList.contains('mobile-open')) {
-          links.classList.remove('mobile-open');
-          toggle.textContent = '☰ MENU';
+    function isMobileViewport() {
+      return window.innerWidth <= MOBILE_BREAKPOINT;
+    }
+
+    function syncAriaForViewport() {
+      if (isMobileViewport()) {
+        drawer.setAttribute('aria-hidden', String(!isOpen));
+      } else {
+        drawer.removeAttribute('aria-hidden');
+        if (isOpen) {
+          closeDrawer(false);
         }
+      }
+    }
+
+    function openDrawer() {
+      if (isOpen || !isMobileViewport()) return;
+      isOpen = true;
+      drawer.classList.add('mobile-open');
+      if (backdrop) backdrop.classList.add('open');
+      toggle.classList.add('is-open');
+      document.body.classList.add('nav-drawer-open');
+
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', 'Close navigation menu');
+      drawer.setAttribute('aria-hidden', 'false');
+      if (labelEl) labelEl.textContent = 'CLOSE';
+    }
+
+    function closeDrawer(restoreFocus = false) {
+      if (!isOpen && !drawer.classList.contains('mobile-open')) return;
+      isOpen = false;
+      drawer.classList.remove('mobile-open');
+      if (backdrop) backdrop.classList.remove('open');
+      toggle.classList.remove('is-open');
+      document.body.classList.remove('nav-drawer-open');
+
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Open navigation menu');
+      if (isMobileViewport()) {
+        drawer.setAttribute('aria-hidden', 'true');
+      } else {
+        drawer.removeAttribute('aria-hidden');
+      }
+      if (labelEl) labelEl.textContent = 'MENU';
+
+      if (restoreFocus) {
+        toggle.focus();
+      }
+    }
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playCuteSound('click');
+      if (isOpen) {
+        closeDrawer(false);
+      } else {
+        openDrawer();
+      }
+    });
+
+    if (backdrop) {
+      backdrop.addEventListener('click', () => {
+        playCuteSound('click');
+        closeDrawer(false);
       });
     }
+
+    drawer.querySelectorAll('.nav-link, .drawer-cta-btn').forEach((link) => {
+      link.addEventListener('click', () => {
+        closeDrawer(false);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        playCuteSound('click');
+        closeDrawer(true);
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const drawerFocusables = Array.from(
+          drawer.querySelectorAll('a[href], button:not([disabled])')
+        );
+        const focusCycle = [...drawerFocusables, toggle];
+        if (!focusCycle.length) return;
+
+        const firstEl = focusCycle[0];
+        const lastEl = focusCycle[focusCycle.length - 1];
+
+        if (e.shiftKey && document.activeElement === firstEl) {
+          e.preventDefault();
+          lastEl.focus();
+        } else if (!e.shiftKey && document.activeElement === lastEl) {
+          e.preventDefault();
+          firstEl.focus();
+        } else if (!focusCycle.includes(document.activeElement)) {
+          e.preventDefault();
+          firstEl.focus();
+        }
+      }
+    });
+
+    drawer.addEventListener('touchstart', (e) => {
+      if (!isOpen || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    drawer.addEventListener('touchend', (e) => {
+      if (!isOpen || e.changedTouches.length !== 1) return;
+      const dx = touchStartX - e.changedTouches[0].clientX;
+      const dy = Math.abs(touchStartY - e.changedTouches[0].clientY);
+      if (dx > 55 && dx > dy) {
+        closeDrawer(false);
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', syncAriaForViewport);
+    syncAriaForViewport();
   }
 
   // --- Sound on Interactive Elements ---
   function initButtonSounds() {
     document.addEventListener('click', (e) => {
+      if (e.target.closest('#mobileNavToggle')) return;
       const target = e.target.closest('button, .cta-button, .btn-primary, .btn-secondary, .btn-card, .system-btn, .nav-link, .tag-pill');
       if (target) {
         playCuteSound('pop');
@@ -254,8 +382,25 @@
 
   // --- Cute Interactive Sticker Stamping Tray ---
   function initStickerTray() {
+    const tray = document.getElementById('stickerPaletteTray');
+    const fabToggle = document.getElementById('stickerFabToggle');
     const stickerBtns = document.querySelectorAll('.tray-sticker-btn');
     if (!stickerBtns.length) return;
+
+    function setFabExpanded(expanded) {
+      if (!tray || !fabToggle) return;
+      tray.classList.toggle('expanded', expanded);
+      fabToggle.setAttribute('aria-expanded', String(expanded));
+      fabToggle.setAttribute('aria-label', expanded ? 'Close sticker palette' : 'Open sticker palette');
+      fabToggle.textContent = expanded ? '✕' : (activeSticker || '✨');
+    }
+
+    if (fabToggle && tray) {
+      fabToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setFabExpanded(!tray.classList.contains('expanded'));
+      });
+    }
 
     stickerBtns.forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -264,20 +409,33 @@
         activeSticker = emoji;
         stickerBtns.forEach(b => b.style.outline = 'none');
         btn.style.outline = '3px solid var(--accent-pink)';
+        setFabExpanded(false);
         playCuteSound('pop');
-        showToast(`Sticker ${emoji} armed! Click anywhere to stamp!`, emoji);
+        showToast(`Sticker ${emoji} armed! Tap anywhere to stamp!`, emoji);
       });
     });
 
     document.addEventListener('click', (e) => {
+      if (tray && tray.classList.contains('expanded') && !e.target.closest('#stickerPaletteTray')) {
+        setFabExpanded(false);
+      }
       // Don't stamp on buttons or forms or nav
       if (!activeSticker) return;
-      if (e.target.closest('button, a, input, textarea, select, .site-header, .top-system-bar, .sticker-palette-tray')) {
+      if (e.target.closest('button, a, input, textarea, select, .site-header, .site-nav, .mobile-nav-backdrop, .top-system-bar, .sticker-palette-tray')) {
         return;
       }
 
       stampSticker(e.pageX, e.pageY, activeSticker);
       playCuteSound('success');
+    });
+  }
+
+  // --- Resume Download Toast ---
+  function initResumeDownload() {
+    const resumeBtn = document.getElementById('mobileDownloadResumeBtn');
+    if (!resumeBtn) return;
+    resumeBtn.addEventListener('click', () => {
+      showToast('Downloading Sahil Gite Resume... 📄', '📄');
     });
   }
 
@@ -463,6 +621,7 @@
     initMobileNav();
     initButtonSounds();
     initStickerTray();
+    initResumeDownload();
     initProjectFilters();
     initGuestbook();
     initContactForm();
