@@ -721,6 +721,9 @@ button, input, textarea, select {
 /* Hero Avatar Showcase (Right Side) */
 .hero-avatar-box {
   position: relative;
+  width: 100%;
+  container-type: inline-size;
+  container-name: avatar-card;
 }
 
 .avatar-frame {
@@ -728,7 +731,28 @@ button, input, textarea, select {
   background: var(--bg-primary);
   box-shadow: var(--hard-shadow-lg);
   position: relative;
-  overflow: hidden;
+  overflow: visible;
+}
+
+.avatar-frame .card-header-bar {
+  padding: clamp(5px, 2cqi, 10px) clamp(7px, 3.2cqi, 16px);
+  font-size: clamp(0.5rem, 3.1cqi, 0.78rem);
+  gap: 0.45em;
+}
+
+.avatar-frame .window-dots {
+  gap: clamp(3px, 1.1cqi, 6px);
+  flex-shrink: 0;
+}
+
+.avatar-frame .window-dot {
+  width: clamp(6px, 2.2cqi, 10px);
+  height: clamp(6px, 2.2cqi, 10px);
+}
+
+.avatar-media-box {
+  position: relative;
+  width: 100%;
 }
 
 .avatar-image-wrap {
@@ -774,12 +798,14 @@ button, input, textarea, select {
 .floating-sticker {
   position: absolute;
   z-index: 10;
-  padding: 6px 14px;
-  border: var(--border-width) solid var(--border-color);
+  padding: 0.4em 0.9em;
+  border: clamp(2px, 0.6cqi, 3px) solid var(--border-color);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 0.85rem;
-  box-shadow: 4px 4px 0px var(--border-color);
+  font-size: clamp(0.54rem, 3cqi, 0.85rem);
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow: clamp(2px, 0.8cqi, 4px) clamp(2px, 0.8cqi, 4px) 0px var(--border-color);
   cursor: grab;
   user-select: none;
   transition: transform 0.15s ease;
@@ -790,8 +816,8 @@ button, input, textarea, select {
 }
 
 .sticker-1 {
-  top: -15px;
-  left: -20px;
+  top: 5%;
+  left: -4%;
   background: var(--accent-yellow);
   color: #121316;
   transform: rotate(-8deg);
@@ -802,8 +828,8 @@ button, input, textarea, select {
 }
 
 .sticker-2 {
-  bottom: 60px;
-  right: -25px;
+  bottom: 5%;
+  right: -5%;
   background: var(--accent-pink);
   color: #FFF;
   transform: rotate(6deg);
@@ -814,8 +840,8 @@ button, input, textarea, select {
 }
 
 .sticker-3 {
-  top: 40%;
-  left: -28px;
+  top: 68%;
+  left: -5%;
   background: var(--accent-mint);
   color: #121316;
   transform: rotate(-4deg);
@@ -2380,7 +2406,7 @@ button, input, textarea, select {
     width: clamp(180px, 46vw, 212px);
     max-width: 212px;
     margin: 0 auto;
-    padding-top: 6px;
+    padding-top: 4px;
   }
 
   .avatar-frame {
@@ -2389,26 +2415,7 @@ button, input, textarea, select {
   }
 
   .avatar-frame .card-header-bar {
-    padding: 5px 8px;
-    font-size: 0.58rem;
-    gap: 6px;
     border-bottom-width: 2px;
-  }
-
-  .avatar-frame .card-header-bar span:last-child {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .avatar-frame .window-dots {
-    gap: 4px;
-    flex-shrink: 0;
-  }
-
-  .avatar-frame .window-dot {
-    width: 7px;
-    height: 7px;
   }
 
   .avatar-image-wrap {
@@ -2417,32 +2424,6 @@ button, input, textarea, select {
 
   .avatar-footer-meta {
     display: none;
-  }
-
-  .floating-sticker {
-    font-size: 0.58rem;
-    padding: 2px 6px;
-    border-width: 2px;
-    box-shadow: 2px 2px 0px var(--border-color);
-    white-space: nowrap;
-  }
-
-  .sticker-1 {
-    top: -6px;
-    left: -14px;
-    transform: rotate(-5deg);
-  }
-
-  .sticker-2 {
-    bottom: 8px;
-    right: -16px;
-    transform: rotate(4deg);
-  }
-
-  .sticker-3 {
-    top: 48%;
-    left: -18px;
-    transform: rotate(-3deg);
   }
 
   /* Mobile Tech Stack Section (Below Hero) */
